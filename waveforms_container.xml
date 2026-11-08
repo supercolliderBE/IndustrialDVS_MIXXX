@@ -1,0 +1,37 @@
+
+<Template>
+  <WidgetGroup>
+    <ObjectName>WaveformsContainer</ObjectName>
+    <Layout>vertical</Layout>
+    <SizePolicy>me,me</SizePolicy>
+    <Children>
+
+      <!-- Deck A: Blue -->
+      <WidgetGroup>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,me</SizePolicy>
+        <Children>
+          <Template src="skin:industrial_waveform.xml">
+            <SetVariable name="ChanNum">1</SetVariable>
+            <SetVariable name="SignalColor">#398BFF</SetVariable>
+            <SetVariable name="BgColorWaveform">#0F0F0E</SetVariable>
+          </Template>
+        </Children>
+      </WidgetGroup>
+
+      <!-- Deck B: Green -->
+      <WidgetGroup>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,me</SizePolicy>
+        <Children>
+          <Template src="skin:industrial_waveform.xml">
+            <SetVariable name="ChanNum">2</SetVariable>
+            <SetVariable name="SignalColor">#35C98A</SetVariable>
+            <SetVariable name="BgColorWaveform">#0F0F0E</SetVariable>
+          </Template>
+        </Children>
+      </WidgetGroup>
+
+    </Children>
+  </WidgetGroup>
+</Template>

@@ -1,0 +1,137 @@
+<Template>
+  <WidgetGroup>
+    <!-- This extra wrapper with 'ignore' size policy allows to
+      shrink the library to zero height, while the inner LibraryContainer
+      expands to fill the available vertical space. -->
+    <SizePolicy>me,i</SizePolicy>
+    <Layout>vertical</Layout>
+    <Children>
+      <!--
+      **********************************************
+      Library / Preview Deck / Search / Tree view
+      **********************************************
+      -->
+      <WidgetGroup>
+        <ObjectName>LibraryContainer</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,me</SizePolicy>
+        <Children>
+
+          <Splitter>
+            <ObjectName>LibrarySplitter</ObjectName>
+            <SizePolicy>me,me</SizePolicy>
+            <SplitSizes>1,10</SplitSizes>
+            <SplitSizesConfigKey>[Skin],librarySidebar_splitsize</SplitSizesConfigKey>
+            <Collapsible>1,0</Collapsible>
+            <Children>
+
+              <WidgetGroup>
+                <ObjectName>LibSidebarContainer</ObjectName>
+                <Layout>vertical</Layout>
+                <SizePolicy>min,me</SizePolicy>
+                <MinimumSize>100,</MinimumSize>
+                <Children>
+
+
+                  <WidgetGroup><!--SearchBox + Library expand toggle -->
+                    <Layout>horizontal</Layout>
+                    <SizePolicy>min,max</SizePolicy>
+                    <Children>
+                      <WidgetGroup>
+                        <ObjectName>SearchLineBox</ObjectName>
+                        <Layout>horizontal</Layout>
+                        <SizePolicy>min,max</SizePolicy>
+                        <Children>
+                          <SearchBox></SearchBox>
+                        </Children>
+                      </WidgetGroup>
+                      <WidgetGroup>
+                        <Layout>horizontal</Layout>
+                        <SizePolicy>min,min</SizePolicy>
+                        <Children>
+                          <Template src="skins:LateNight/controls/button_1state.xml">
+                            <SetVariable name="TooltipId"></SetVariable>
+                            <SetVariable name="ObjectName">LoadDeckA</SetVariable>
+                            <SetVariable name="BtnType"></SetVariable>
+                            <SetVariable name="state_0_text">A</SetVariable>
+                            <SetVariable name="Align">center</SetVariable>
+                            <SetVariable name="Size">44f,18me</SetVariable>
+                            <SetVariable name="ConfigKey">[Channel1],LoadSelectedTrack</SetVariable>
+                          </Template>
+                          <Template src="skins:LateNight/controls/button_1state.xml">
+                            <SetVariable name="TooltipId"></SetVariable>
+                            <SetVariable name="ObjectName">LoadDeckB</SetVariable>
+                            <SetVariable name="BtnType"></SetVariable>
+                            <SetVariable name="state_0_text">B</SetVariable>
+                            <SetVariable name="Align">center</SetVariable>
+                            <SetVariable name="Size">44f,18me</SetVariable>
+                            <SetVariable name="ConfigKey">[Channel2],LoadSelectedTrack</SetVariable>
+                          </Template>
+                        </Children>
+                      </WidgetGroup>
+                      <WidgetGroup>
+                        <ObjectName>LibExpandBox</ObjectName>
+                        <Layout>vertical</Layout>
+                        <Children>
+                          <Template src="skins:LateNight/controls/button_2state.xml">
+                            <SetVariable name="TooltipId">maximize_library</SetVariable>
+                            <SetVariable name="ObjectName">LibExpand</SetVariable>
+                            <SetVariable name="Size">18f,18me</SetVariable>
+                            <SetVariable name="ConfigKey">[Skin],show_maximized_library</SetVariable>
+                          </Template>
+                        </Children>
+                      </WidgetGroup><!-- LibExpandBox -->
+                    </Children>
+                  </WidgetGroup><!--SearchBox + Library expand toggle -->
+
+                  <WidgetGroup>
+                    <ObjectName>SearchTreeSpacer</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <Children/>
+                  </WidgetGroup>
+
+                  <Splitter>
+                    <ObjectName>SidebarCoverSplitter</ObjectName>
+                    <Size>me,me</Size>
+                    <SplitSizes>1,1</SplitSizes>
+                    <SplitSizesConfigKey>[Skin],coverArt_splitsize</SplitSizesConfigKey>
+                    <Orientation>vertical</Orientation>
+                    <Collapsible>0,0</Collapsible>
+                    <Children>
+                      <!--Library Tree View-->
+                      <WidgetGroup>
+                        <ObjectName>SidebarBox</ObjectName>
+                        <Layout>vertical</Layout>
+                        <Children>
+                          <LibrarySidebar></LibrarySidebar>
+                        </Children>
+                      </WidgetGroup>
+                      <!--Cover Art-->
+                      <WidgetGroup>
+                        <ObjectName>AlignCenter</ObjectName>
+                        <Layout>vertical</Layout>
+                        <Connection>
+                          <ConfigKey persist="true">[Skin],show_library_coverart</ConfigKey>
+                          <BindProperty>visible</BindProperty>
+                        </Connection>
+                      </WidgetGroup><!--Cover Art-->
+                    </Children>
+                  </Splitter><!-- SidebarCoverSplitter -->
+
+                </Children>
+              </WidgetGroup><!-- LibSidebarContainer -->
+
+              <!-- Library Table-->
+              <Library>
+                <ShowButtonText>false</ShowButtonText>
+                <TrackTableBackgroundColorOpacity>0.175</TrackTableBackgroundColorOpacity>
+              </Library>
+
+            </Children>
+          </Splitter><!-- LibrarySplitter -->
+
+        </Children>
+      </WidgetGroup><!-- LibraryContainer -->
+    </Children>
+  </WidgetGroup>
+</Template>

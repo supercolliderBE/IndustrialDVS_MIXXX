@@ -1,0 +1,7 @@
+# Local development backups
+*.backup
+*.before-*
+
+# macOS metadata
+.DS_Store
+._*
