@@ -1,0 +1,241 @@
+/*
+ * IndustrialDVS — modern look
+ * Loaded on top of LateNight's stylesheets (see SkinContainer in skin.xml).
+ * Remove that one <Style> line in skin.xml to get the old look back.
+ *
+ * Palette
+ *   ground        #0e0f11   panels   #121418 / #111316   lines  #1c1f24 / #16191d
+ *   text          #e8eaed   muted    #a8aeb6 / #8b929c
+ *   deck A        #0040ff   deck B   #00a830
+ *   accent (view) #1f6f74   selected row #163d42 + #2fb7bd bar
+ */
+
+/* ---------- Waveforms + deck info bars ---------- */
+
+#WaveformsContainer {
+  background-color: #08090a;
+  border-bottom: 1px solid #1c1f24;
+}
+#DeckInfoBar {
+  background-color: #111316;
+  border-bottom: 1px solid #1c1f24;
+  padding: 0px 10px;
+}
+#DeckChip1, #DeckChip2 {
+  color: #ffffff;
+  border-radius: 4px;
+  font-family: "Inter";
+  font-size: 11px;
+  font-weight: 700;
+}
+#DeckChip1 { background-color: #0040ff; }
+#DeckChip2 { background-color: #00a830; }
+#DeckTitle {
+  color: #e8eaed;
+  font-family: "Inter";
+  font-size: 12px;
+  font-weight: 600;
+}
+#DeckArtist {
+  color: #8b929c;
+  font-family: "Inter";
+  font-size: 12px;
+}
+#DeckLabel {
+  color: #8b929c;
+  font-family: "Inter";
+  font-size: 11px;
+  padding: 0px 3px 0px 10px;
+}
+#DeckValue {
+  color: #e8eaed;
+  font-family: "Inter";
+  font-size: 12px;
+  font-weight: 600;
+}
+#DeckTime1, #DeckTime2 {
+  font-family: "Inter";
+  font-size: 12px;
+  font-weight: 700;
+}
+#DeckTime1 { color: #2a6bff; }
+#DeckTime2 { color: #00d040; }
+
+/* ---------- Load / view buttons ---------- */
+
+#LibButtonRow {
+  background-color: #121418;
+  padding: 6px 4px;
+}
+WPushButton#LoadDeckA,
+WPushButton#LoadDeckB,
+WPushButton#LibExpandBtn,
+WPushButton#LibFullscreenBtn {
+  border: none;
+  border-radius: 6px;
+  margin: 0px 2px;
+  font-family: "Inter";
+  font-size: 14px;
+  font-weight: 700;
+}
+WPushButton#LoadDeckA { background-color: #0040ff; color: #ffffff; }
+WPushButton#LoadDeckB { background-color: #00a830; color: #ffffff; }
+WPushButton#LoadDeckA[pressed="true"] { background-color: #2a6bff; }
+WPushButton#LoadDeckB[pressed="true"] { background-color: #00d040; }
+
+WPushButton#LibExpandBtn,
+WPushButton#LibFullscreenBtn { background-color: #1f6f74; }
+WPushButton#LibExpandBtn[displayValue="1"] { background-color: #2a8f95; }
+WPushButton#LibExpandBtn[pressed="true"],
+WPushButton#LibFullscreenBtn[pressed="true"] { background-color: #2fb7bd; }
+
+WPushButton#LibExpandBtn[displayValue="0"] { image: url(skin:/misc_res/btn__lib_expand.svg); }
+WPushButton#LibExpandBtn[displayValue="1"] { image: url(skin:/misc_res/btn__lib_collapse.svg); }
+WPushButton#LibExpandBtn[displayValue="0"][pressed="true"] { image: url(skin:/misc_res/btn__lib_expand_pressed.svg); }
+WPushButton#LibExpandBtn[displayValue="1"][pressed="true"] { image: url(skin:/misc_res/btn__lib_collapse_pressed.svg); }
+WPushButton#LibFullscreenBtn { image: url(skin:/misc_res/btn__fullscreen.svg); }
+WPushButton#LibFullscreenBtn[pressed="true"] { image: url(skin:/misc_res/btn__fullscreen_pressed.svg); }
+
+/* ---------- Sidebar ---------- */
+
+#SidebarBox,
+#LibSidebarContainer {
+  background-color: #121418;
+  border: none;
+}
+WLibrarySidebar {
+  background-color: #121418;
+  alternate-background-color: #121418;
+  color: #a8aeb6;
+  border: none;
+  font-family: "Inter";
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  show-decoration-selected: 0;
+  padding: 2px 4px;
+}
+WLibrarySidebar::item {
+  min-height: 32px;
+  border-radius: 6px;
+  padding-left: 4px;
+}
+WLibrarySidebar::item:hover { background-color: #1a1d22; }
+WLibrarySidebar::item:selected,
+WLibrarySidebar::item:selected:focus,
+WLibrarySidebar::item:selected:!focus {
+  background-color: #1f6f74;
+  color: #ffffff;
+  border: none;
+}
+WLibrarySidebar::item:!selected:focus { border: none; }
+WLibrarySidebar:focus { border: none; }
+
+/* ---------- Track table ---------- */
+
+WTrackTableView {
+  background-color: #0e0f11;
+  alternate-background-color: #0e0f11;
+  color: #e8eaed;
+  border: none;
+  gridline-color: #16191d;
+  font-family: "Inter";
+  font-size: 13px;
+  selection-color: #ffffff;
+  selection-background-color: #163d42;
+  outline: none;
+}
+WTrackTableView:focus { border: none; }
+WTrackTableView::item {
+  border: none;
+  border-bottom: 1px solid #16191d;
+  padding-left: 6px;
+}
+WTrackTableView::item:selected,
+WTrackTableView::item:selected:focus,
+WTrackTableView::item:selected:!focus {
+  background-color: #163d42;
+  color: #ffffff;
+  border: none;
+  border-bottom: 1px solid #16191d;
+}
+
+WTrackTableViewHeader,
+WTrackTableViewHeader::section {
+  background-color: #0e0f11;
+  color: #8b929c;
+  font-family: "Inter";
+  font-size: 11px;
+  font-weight: 600;
+  border: none;
+  border-bottom: 1px solid #1c1f24;
+}
+WTrackTableViewHeader::section {
+  height: 26px;
+  padding-left: 6px;
+}
+
+/* ---------- Splitter + scrollbars ---------- */
+
+#LibrarySplitter {
+  border: none;
+  margin: 0px;
+  padding: 0px;
+}
+
+QScrollBar:vertical {
+  background: transparent;
+  width: 8px;
+  border: none;
+  margin: 2px 1px 2px 1px;
+}
+QScrollBar:horizontal {
+  background: transparent;
+  height: 8px;
+  border: none;
+  margin: 1px 2px 1px 2px;
+}
+QScrollBar::handle:vertical {
+  background: #3a3f47;
+  border: none;
+  border-radius: 3px;
+  min-height: 30px;
+}
+QScrollBar::handle:horizontal {
+  background: #3a3f47;
+  border: none;
+  border-radius: 3px;
+  min-width: 30px;
+}
+QScrollBar::add-line, QScrollBar::sub-line {
+  width: 0px;
+  height: 0px;
+  border: none;
+  background: none;
+}
+QScrollBar::add-page, QScrollBar::sub-page {
+  background: none;
+}
+
+/* Sidebar expand arrows: no grey boxes (same selectors as LateNight so ours win) */
+WLibrarySidebar::branch,
+WLibrarySidebar::branch:hover,
+WLibrarySidebar::branch:closed:!has-children:!has-siblings:selected,
+WLibrarySidebar::branch:closed:!has-children:has-siblings:selected,
+WLibrarySidebar::branch:open:!has-children:!has-siblings:selected,
+WLibrarySidebar::branch:open:!has-children:has-siblings:selected {
+  background-color: transparent;
+  border: none;
+}
+WLibrarySidebar::branch:closed:has-children:!has-siblings:selected,
+WLibrarySidebar::branch:closed:has-children:has-siblings:selected {
+  border-image: none;
+  image: url(skins:LateNight/palemoon/style/library_branch_closed.svg);
+  background-color: transparent;
+}
+WLibrarySidebar::branch:open:has-children:!has-siblings:selected,
+WLibrarySidebar::branch:open:has-children:has-siblings:selected {
+  border-image: none;
+  image: url(skins:LateNight/palemoon/style/library_branch_open.svg);
+  background-color: transparent;
+}

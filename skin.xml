@@ -427,6 +427,8 @@
 
     <WidgetGroup>
       <ObjectName>SkinContainer</ObjectName>
+      <!-- Modern look on top of LateNight. Remove this line for the old look. -->
+      <Style src="skin:industrial_modern.qss"/>
       <Layout>vertical</Layout>
       <SizePolicy>me,me</SizePolicy>
       <Children>

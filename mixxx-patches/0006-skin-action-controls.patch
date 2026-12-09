@@ -1,0 +1,235 @@
+Description: Add [Skin] action controls: toggle_fullscreen, show_preferences, quit
+ Lets skins and controller mappings toggle full screen, open Preferences and
+ quit Mixxx without a keyboard or the menu bar (for touchscreen setups).
+ Also adds read-only *_available controls (always 1) so skins can show the
+ buttons only on builds that support them.
+ Backported to 2.5.0 from Tomash Ghz's fork (commit a260419, "main: skin
+ controlls"); the QML and unit-test parts of that commit are left out.
+Origin: other, https://github.com/ghztomash/mixxx/commit/a26041967b913426db1d5718c4391f495dec867d
+Forwarded: no
+Last-Update: 2026-12-09
+---
+diff --git a/src/coreservices.h b/src/coreservices.h
+index b5d5325..f1eb8cc 100644
+--- a/src/coreservices.h
++++ b/src/coreservices.h
+@@ -101,6 +101,11 @@ class CoreServices : public QObject {
+         return m_pScreensaverManager;
+     }
+ 
++    /// Returns controls that expose skin-level UI actions and settings.
++    SkinControls* getSkinControls() const {
++        return m_pSkinControls.get();
++    }
++
+     std::shared_ptr<QDialog> makeDlgPreferences() const;
+ 
+   signals:
+diff --git a/src/mixxxmainwindow.cpp b/src/mixxxmainwindow.cpp
+index 9cd0271..59f1846 100644
+--- a/src/mixxxmainwindow.cpp
++++ b/src/mixxxmainwindow.cpp
+@@ -43,6 +43,7 @@
+ #include "mixer/playermanager.h"
+ #include "recording/recordingmanager.h"
+ #include "skin/legacy/launchimage.h"
++#include "skin/skincontrols.h"
+ #include "skin/skinloader.h"
+ #include "soundio/soundmanager.h"
+ #include "sources/soundsourceproxy.h"
+@@ -314,6 +315,26 @@ void MixxxMainWindow::initialize() {
+             Qt::DirectConnection);
+ #endif
+ 
++    SkinControls* pSkinControls = m_pCoreServices->getSkinControls();
++    VERIFY_OR_DEBUG_ASSERT(pSkinControls) {
++        return;
++    }
++    connect(pSkinControls,
++            &SkinControls::quitRequested,
++            this,
++            &MixxxMainWindow::close,
++            Qt::UniqueConnection);
++    connect(pSkinControls,
++            &SkinControls::showPreferencesRequested,
++            this,
++            &MixxxMainWindow::slotOptionsPreferences,
++            Qt::UniqueConnection);
++    connect(pSkinControls,
++            &SkinControls::toggleFullscreenRequested,
++            this,
++            &MixxxMainWindow::slotSkinToggleFullscreenRequested,
++            Qt::UniqueConnection);
++
+     // Connect signals to the menubar. Should be done before emit skinLoaded.
+     connectMenuBar();
+ 
+@@ -1065,6 +1086,10 @@ void MixxxMainWindow::slotViewFullScreen(bool toggle) {
+     }
+ }
+ 
++void MixxxMainWindow::slotSkinToggleFullscreenRequested() {
++    slotViewFullScreen(!isFullScreen());
++}
++
+ void MixxxMainWindow::slotOptionsPreferences() {
+     m_pPrefDlg->show();
+     m_pPrefDlg->raise();
+diff --git a/src/mixxxmainwindow.h b/src/mixxxmainwindow.h
+index 1c67357..113aa3c 100644
+--- a/src/mixxxmainwindow.h
++++ b/src/mixxxmainwindow.h
+@@ -87,6 +87,7 @@ class MixxxMainWindow : public QMainWindow {
+     void initializationProgressUpdate(int progress, const QString& serviceName);
+ 
+   private slots:
++    void slotSkinToggleFullscreenRequested();
+     void slotTooltipModeChanged(mixxx::preferences::Tooltips tt);
+ 
+   signals:
+diff --git a/src/skin/skincontrols.cpp b/src/skin/skincontrols.cpp
+index 45e0935..a0d80b9 100644
+--- a/src/skin/skincontrols.cpp
++++ b/src/skin/skincontrols.cpp
+@@ -2,12 +2,35 @@
+ 
+ #include <QString>
+ 
++#include "moc_skincontrols.cpp"
++
+ namespace {
+ const QString kSkinGroup = QStringLiteral("[Skin]");
+ } // namespace
+ 
+ SkinControls::SkinControls()
+-        : m_showEffectRack(ConfigKey(kSkinGroup, QStringLiteral("show_effectrack")),
++        : QObject(nullptr),
++          m_quit(ConfigKey(kSkinGroup, QStringLiteral("quit"))),
++          m_quitAvailable(ConfigKey(kSkinGroup, QStringLiteral("quit_available")),
++                  true,
++                  false,
++                  false,
++                  1.0),
++          m_showPreferences(ConfigKey(kSkinGroup, QStringLiteral("show_preferences"))),
++          m_showPreferencesAvailable(
++                  ConfigKey(kSkinGroup, QStringLiteral("show_preferences_available")),
++                  true,
++                  false,
++                  false,
++                  1.0),
++          m_toggleFullscreen(ConfigKey(kSkinGroup, QStringLiteral("toggle_fullscreen"))),
++          m_toggleFullscreenAvailable(
++                  ConfigKey(kSkinGroup, QStringLiteral("toggle_fullscreen_available")),
++                  true,
++                  false,
++                  false,
++                  1.0),
++          m_showEffectRack(ConfigKey(kSkinGroup, QStringLiteral("show_effectrack")),
+                   true,
+                   true),
+           m_showLibraryCoverArt(ConfigKey(kSkinGroup, QStringLiteral("show_library_coverart")),
+@@ -43,6 +66,9 @@ SkinControls::SkinControls()
+           m_showVinylControl(ConfigKey(kSkinGroup, QStringLiteral("show_vinylcontrol")),
+                   true,
+                   false) {
++    m_quit.setButtonMode(ControlPushButton::TRIGGER);
++    m_showPreferences.setButtonMode(ControlPushButton::TRIGGER);
++    m_toggleFullscreen.setButtonMode(ControlPushButton::TRIGGER);
+     m_showEffectRack.setButtonMode(ControlPushButton::TOGGLE);
+     m_showLibraryCoverArt.setButtonMode(ControlPushButton::TOGGLE);
+     m_showMicrophones.setButtonMode(ControlPushButton::TOGGLE);
+@@ -56,6 +82,16 @@ SkinControls::SkinControls()
+     m_showSpinnies.setButtonMode(ControlPushButton::TOGGLE);
+     m_showVinylControl.setButtonMode(ControlPushButton::TOGGLE);
+ 
++    m_quitAvailable.setReadOnly();
++    m_showPreferencesAvailable.setReadOnly();
++    m_toggleFullscreenAvailable.setReadOnly();
++
++    m_quit.connectValueChangeRequest(this, &SkinControls::slotQuitRequest);
++    m_showPreferences.connectValueChangeRequest(
++            this, &SkinControls::slotShowPreferencesRequest);
++    m_toggleFullscreen.connectValueChangeRequest(
++            this, &SkinControls::slotToggleFullscreenRequest);
++
+     m_showEffectRack.addAlias(ConfigKey(QStringLiteral("[EffectRack1]"), QStringLiteral("show")));
+     m_showLibraryCoverArt.addAlias(ConfigKey(
+             QStringLiteral("[Library]"), QStringLiteral("show_coverart")));
+@@ -68,3 +104,34 @@ SkinControls::SkinControls()
+     m_showMaximizedLibrary.addAlias(ConfigKey(
+             QStringLiteral("[Master]"), QStringLiteral("maximize_library")));
+ }
++
++void SkinControls::setActionRequested(ControlPushButton* pControl, double value) {
++    if (value <= 0.0) {
++        pControl->setAndConfirm(0.0);
++        return;
++    }
++
++    pControl->setAndConfirm(1.0);
++    pControl->setAndConfirm(0.0);
++}
++
++void SkinControls::slotQuitRequest(double value) {
++    setActionRequested(&m_quit, value);
++    if (value > 0.0) {
++        emit quitRequested();
++    }
++}
++
++void SkinControls::slotShowPreferencesRequest(double value) {
++    setActionRequested(&m_showPreferences, value);
++    if (value > 0.0) {
++        emit showPreferencesRequested();
++    }
++}
++
++void SkinControls::slotToggleFullscreenRequest(double value) {
++    setActionRequested(&m_toggleFullscreen, value);
++    if (value > 0.0) {
++        emit toggleFullscreenRequested();
++    }
++}
+diff --git a/src/skin/skincontrols.h b/src/skin/skincontrols.h
+index 02fc77a..e456463 100644
+--- a/src/skin/skincontrols.h
++++ b/src/skin/skincontrols.h
+@@ -1,12 +1,37 @@
+ #pragma once
++#include <QObject>
++
++#include "control/controlobject.h"
+ #include "control/controlpushbutton.h"
+ 
+ /// Skin controls that can be use in controller mappings.
+-class SkinControls {
++class SkinControls : public QObject {
++    Q_OBJECT
+   public:
+     SkinControls();
+ 
++  signals:
++    /// Emitted when a skin or controller requests Mixxx to quit gracefully.
++    void quitRequested();
++    /// Emitted when a skin or controller requests the preferences dialog.
++    void showPreferencesRequested();
++    /// Emitted when a skin or controller requests toggling fullscreen mode.
++    void toggleFullscreenRequested();
++
++  private slots:
++    void slotQuitRequest(double value);
++    void slotShowPreferencesRequest(double value);
++    void slotToggleFullscreenRequest(double value);
++
+   private:
++    void setActionRequested(ControlPushButton* pControl, double value);
++
++    ControlPushButton m_quit;
++    ControlObject m_quitAvailable;
++    ControlPushButton m_showPreferences;
++    ControlObject m_showPreferencesAvailable;
++    ControlPushButton m_toggleFullscreen;
++    ControlObject m_toggleFullscreenAvailable;
+     ControlPushButton m_showEffectRack;
+     ControlPushButton m_showLibraryCoverArt;
+     ControlPushButton m_showMicrophones;

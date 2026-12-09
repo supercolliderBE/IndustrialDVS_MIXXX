@@ -8,11 +8,18 @@ IndustrialDVS is designed for DJs who use physical turntables and an external mi
 
 ### Features
 
-- Two scrolling waveforms with beat markers and playheads
-- Blue accent for Deck A and green accent for Deck B
-- Minimal track library with expandable full-screen view
-- Dedicated A/B buttons for loading the selected track
+- Two scrolling waveforms in the deck's own colour (Deck A blue, Deck B green), with beat markers and playheads
+- A slim info bar above each waveform: deck, title, artist, key, BPM and remaining time
+- Minimal track library (title, artist, key) with a fixed-width sidebar
+- Large A/B load buttons in the deck colours, plus library-expand and fullscreen buttons, with a gap against mis-taps
+- Saturated colours chosen to stay distinct on the Pi touchscreen
 - No on-screen mixer, EQ, jog wheels, or transport controls
+
+## Screenshots
+
+| Before | After |
+| --- | --- |
+| ![Before](docs/screenshots/before.png) | ![After](docs/screenshots/after.png) |
 
 ## Target hardware
 
@@ -35,6 +42,39 @@ On Raspberry Pi OS / Linux:
 Restart Mixxx and select **IndustrialDVS** in **Preferences → Interface → Skin**.
 
 **Note:** IndustrialDVS currently references resources from the LateNight skin. LateNight must be available in your Mixxx installation.
+
+## Modern look
+
+The modern look lives in `industrial_modern.qss`, loaded by the `SkinContainer` in `skin.xml`.
+Remove that one `<Style src="skin:industrial_modern.qss"/>` line to get the original look back.
+It uses the **Inter** font (`fonts-inter`). Without it, Qt falls back to the default sans-serif.
+
+Recommended settings in `~/.mixxx/mixxx.cfg` (edit only while Mixxx is closed):
+
+```text
+[Library]
+RowHeight 30
+
+[Controls]
+PositionDisplay 1
+TimeFormat 1
+```
+
+### Raspberry Pi: run Mixxx natively on Wayland
+
+Under `-platform xcb` (XWayland), Mixxx 2.5 draws the waveform signal with its centre on the widget's top edge.
+Start it natively on Wayland instead, and stop the on-screen keyboard from popping up:
+
+```sh
+QT_IM_MODULE=none mixxx -platform wayland --full-screen
+```
+
+### Optional Mixxx patches (2.5.0)
+
+The skin works with stock Mixxx 2.5. Two small patches for the Debian `mixxx 2.5.0+dfsg-3` source, in `mixxx-patches/`, add:
+
+- **0006:** `[Skin],toggle_fullscreen` (plus `show_preferences`, `quit`), so the fullscreen button works by touch. It is backported from the ghztomash/mixxx fork. Without it the button is hidden.
+- **0007:** `[Library] ShowAutoDJLibrary / ShowRecordingsLibrary / ShowAnalyzeLibrary 0` hides those sidebar items (the features keep working). Sidebar icons can be replaced via `~/.mixxx/library_icons/ic_library_<name>.svg`; matching line icons are in `library_icons/`.
 
 ## Project status
 
