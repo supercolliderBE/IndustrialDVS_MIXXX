@@ -1,0 +1,89 @@
+Description: Hide Auto DJ/Recordings/Analyze from the sidebar via config; user overridable sidebar icons
+Author: Local build
+---
+--- a/src/library/library.h	2026-12-09 18:32:10
++++ b/src/library/library.h	2026-12-09 18:32:10
+@@ -71,7 +71,7 @@
+     void bindLibraryWidget(WLibrary* libraryWidget,
+                     KeyboardEventFilter* pKeyboard);
+ 
+-    void addFeature(LibraryFeature* feature);
++    void addFeature(LibraryFeature* feature, bool showInSidebar = true);
+ 
+     /// Needed for exposing models to QML
+     LibraryTableModel* trackTableModel() const;
+--- a/src/library/library.cpp	2026-12-09 18:32:10
++++ b/src/library/library.cpp	2026-12-09 18:32:10
+@@ -98,7 +98,10 @@
+             Qt::DirectConnection /* signal-to-signal */);
+ #endif
+ 
+-    addFeature(new AutoDJFeature(this, m_pConfig, pPlayerManager));
++    // [Library] Show*Library 0 keeps the feature working but leaves it out
++    // of the sidebar (local patch 0007).
++    addFeature(new AutoDJFeature(this, m_pConfig, pPlayerManager),
++            m_pConfig->getValue(ConfigKey("[Library]", "ShowAutoDJLibrary"), true));
+ 
+     m_pPlaylistFeature = new PlaylistFeature(this, UserSettingsPointer(m_pConfig));
+     addFeature(m_pPlaylistFeature);
+@@ -134,7 +137,8 @@
+             &BrowseFeature::slotLibraryScanFinished);
+     addFeature(m_pBrowseFeature);
+ 
+-    addFeature(new RecordingFeature(this, m_pConfig, pRecordingManager));
++    addFeature(new RecordingFeature(this, m_pConfig, pRecordingManager),
++            m_pConfig->getValue(ConfigKey("[Library]", "ShowRecordingsLibrary"), true));
+ 
+     addFeature(new SetlogFeature(this, UserSettingsPointer(m_pConfig)));
+ 
+@@ -151,7 +155,8 @@
+             &Library::analyzeTracks,
+             m_pAnalysisFeature,
+             &AnalysisFeature::analyzeTracks);
+-    addFeature(m_pAnalysisFeature);
++    addFeature(m_pAnalysisFeature,
++            m_pConfig->getValue(ConfigKey("[Library]", "ShowAnalyzeLibrary"), true));
+     // Suspend a batch analysis while an ad-hoc analysis of
+     // loaded tracks is in progress and resume it afterwards.
+     connect(pPlayerManager,
+@@ -463,12 +468,14 @@
+     emit setSelectedClick(m_editMetadataSelectedClick);
+ }
+ 
+-void Library::addFeature(LibraryFeature* feature) {
++void Library::addFeature(LibraryFeature* feature, bool showInSidebar) {
+     VERIFY_OR_DEBUG_ASSERT(feature) {
+         return;
+     }
+     m_features.push_back(feature);
+-    m_pSidebarModel->addLibraryFeature(feature);
++    if (showInSidebar) {
++        m_pSidebarModel->addLibraryFeature(feature);
++    }
+     connect(feature,
+             &LibraryFeature::pasteFromSidebar,
+             this,
+--- a/src/library/libraryfeature.cpp	2026-12-09 18:32:10
++++ b/src/library/libraryfeature.cpp	2026-12-09 18:32:10
+@@ -1,5 +1,7 @@
+ #include "library/libraryfeature.h"
+ 
++#include <QDir>
++#include <QFile>
+ #include <QStandardPaths>
+ 
+ #include "library/library.h"
+@@ -28,7 +30,12 @@
+           m_pConfig(pConfig),
+           m_iconName(iconName) {
+     if (!m_iconName.isEmpty()) {
+-        m_icon = QIcon(kIconPath.arg(m_iconName));
++        // Local patch 0007: a user icon in <settings>/library_icons/ wins
++        // over the built-in one.
++        const QString userIcon = QDir(m_pConfig->getSettingsPath())
++                                         .filePath(QStringLiteral("library_icons/ic_library_%1.svg")
++                                                         .arg(m_iconName));
++        m_icon = QIcon(QFile::exists(userIcon) ? userIcon : kIconPath.arg(m_iconName));
+     }
+ }
+ 

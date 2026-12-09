@@ -7,9 +7,83 @@
 
   <WidgetGroup>
     <ObjectName>Waveform</ObjectName>
-    <Layout>horizontal</Layout>
+    <Layout>vertical</Layout>
     <SizePolicy>me,me</SizePolicy>
     <Children>
+      <WidgetGroup><!-- Deck info bar: letter · title · artist · key · BPM · remaining -->
+        <ObjectName>DeckInfoBar</ObjectName>
+        <Layout>horizontal</Layout>
+        <Size>0me,24f</Size>
+        <Children>
+          <Label>
+            <ObjectName>DeckChip<Variable name="ChanNum"/></ObjectName>
+            <Text><Variable name="DeckLetter"/></Text>
+            <Size>18f,18f</Size>
+            <Alignment>center</Alignment>
+          </Label>
+          <WidgetGroup><Size>8f,0min</Size></WidgetGroup>
+          <TrackProperty>
+            <TooltipId>track_title</TooltipId>
+            <Size>120me,24f</Size>
+            <Property>title</Property>
+            <ObjectName>DeckTitle</ObjectName>
+            <Alignment>left</Alignment>
+            <Elide>right</Elide>
+            <Channel><Variable name="ChanNum"/></Channel>
+          </TrackProperty>
+          <WidgetGroup><Size>8f,0min</Size></WidgetGroup>
+          <TrackProperty>
+            <TooltipId>track_artist</TooltipId>
+            <Size>60me,24f</Size>
+            <Property>artist</Property>
+            <ObjectName>DeckArtist</ObjectName>
+            <Alignment>left</Alignment>
+            <Elide>right</Elide>
+            <Channel><Variable name="ChanNum"/></Channel>
+          </TrackProperty>
+          <Label>
+            <ObjectName>DeckLabel</ObjectName>
+            <Text>Key</Text>
+            <Size>0min,24f</Size>
+          </Label>
+          <Key>
+            <TooltipId>visual_key</TooltipId>
+            <ObjectName>DeckValue</ObjectName>
+            <Channel><Variable name="ChanNum"/></Channel>
+            <Size>64f,24f</Size>
+            <Alignment>left</Alignment>
+            <Connection>
+              <ConfigKey>[Channel<Variable name="ChanNum"/>],visual_key</ConfigKey>
+            </Connection>
+          </Key>
+          <Label>
+            <ObjectName>DeckLabel</ObjectName>
+            <Text>BPM</Text>
+            <Size>0min,24f</Size>
+          </Label>
+          <NumberBpm>
+            <TooltipId>visual_bpm</TooltipId>
+            <ObjectName>DeckValue</ObjectName>
+            <Size>44f,24f</Size>
+            <Alignment>left</Alignment>
+            <Channel><Variable name="ChanNum"/></Channel>
+            <NumberOfDigits>1</NumberOfDigits>
+            <Connection>
+              <ConfigKey>[Channel<Variable name="ChanNum"/>],visual_bpm</ConfigKey>
+            </Connection>
+          </NumberBpm>
+          <NumberPos>
+            <TooltipId>track_time</TooltipId>
+            <ObjectName>DeckTime<Variable name="ChanNum"/></ObjectName>
+            <Size>52f,24f</Size>
+            <Alignment>right</Alignment>
+            <Channel><Variable name="ChanNum"/></Channel>
+            <Connection>
+              <ConfigKey>[Channel<Variable name="ChanNum"/>],playposition</ConfigKey>
+            </Connection>
+          </NumberPos>
+        </Children>
+      </WidgetGroup>
       <WidgetGroup>
         <ObjectName>WaveformBox<Variable name="ChanNum"/></ObjectName>
         <Layout>horizontal</Layout>
@@ -20,17 +94,17 @@
             <Channel><Variable name="ChanNum"/></Channel>
             <BgColor><Variable name="BgColorWaveform"/></BgColor>
             <SignalColor><Variable name="SignalColor"/></SignalColor>
-            <!-- Default colors are used for high/mid/low: blue/green/red -->
-            <SignalHighColor></SignalHighColor>
-            <SignalMidColor></SignalMidColor>
-            <SignalLowColor></SignalLowColor>
-            <SignalRGBHighColor></SignalRGBHighColor>
-            <SignalRGBMidColor></SignalRGBMidColor>
-            <SignalRGBLowColor></SignalRGBLowColor>
-            <BeatColor><Variable name="BeatColor"/></BeatColor>
-            <AxesColor><Variable name="AxesColor"/></AxesColor>
+            <!-- Waveform bands in the deck's own colour (set in waveforms_container.xml) -->
+            <SignalHighColor><Variable name="HighColor"/></SignalHighColor>
+            <SignalMidColor><Variable name="MidColor"/></SignalMidColor>
+            <SignalLowColor><Variable name="LowColor"/></SignalLowColor>
+            <SignalRGBHighColor><Variable name="HighColor"/></SignalRGBHighColor>
+            <SignalRGBMidColor><Variable name="MidColor"/></SignalRGBMidColor>
+            <SignalRGBLowColor><Variable name="LowColor"/></SignalRGBLowColor>
+            <BeatColor>#2c3036</BeatColor>
+            <AxesColor>#1c1f24</AxesColor>
             <BeatHighlightColor></BeatHighlightColor>
-            <PlayPosColor><Variable name="PlayPosColor"/></PlayPosColor>
+            <PlayPosColor>#ffffff</PlayPosColor>
             <EndOfTrackColor><Variable name="EndOfTrackColor"/></EndOfTrackColor>
             <SlipBorderOutlineColor><Variable name="SlipBorderOutlineColor"/></SlipBorderOutlineColor>
             <SlipBorderTopOutlineSize>10</SlipBorderTopOutlineSize>

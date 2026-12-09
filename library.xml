@@ -17,19 +17,17 @@
         <SizePolicy>me,me</SizePolicy>
         <Children>
 
-          <Splitter>
+          <!-- Was a draggable splitter; now a fixed 250 px sidebar with no handle. -->
+          <WidgetGroup>
             <ObjectName>LibrarySplitter</ObjectName>
+            <Layout>horizontal</Layout>
             <SizePolicy>me,me</SizePolicy>
-            <SplitSizes>1,10</SplitSizes>
-            <SplitSizesConfigKey>[Skin],librarySidebar_splitsize</SplitSizesConfigKey>
-            <Collapsible>1,0</Collapsible>
             <Children>
 
               <WidgetGroup>
                 <ObjectName>LibSidebarContainer</ObjectName>
                 <Layout>vertical</Layout>
-                <SizePolicy>min,me</SizePolicy>
-                <MinimumSize>100,</MinimumSize>
+                <Size>250f,0me</Size>
                 <Children>
 
 
@@ -37,6 +35,8 @@
                     <Layout>horizontal</Layout>
                     <SizePolicy>min,max</SizePolicy>
                     <Children>
+                      <!-- Search box disabled: too narrow in this column to be usable (only its
+                           history arrow showed). Uncomment to restore library search.
                       <WidgetGroup>
                         <ObjectName>SearchLineBox</ObjectName>
                         <Layout>horizontal</Layout>
@@ -45,42 +45,78 @@
                           <SearchBox></SearchBox>
                         </Children>
                       </WidgetGroup>
+                      -->
                       <WidgetGroup>
+                        <ObjectName>LibButtonRow</ObjectName>
                         <Layout>horizontal</Layout>
-                        <SizePolicy>min,min</SizePolicy>
+                        <SizePolicy>me,min</SizePolicy>
                         <Children>
-                          <Template src="skins:LateNight/controls/button_1state.xml">
-                            <SetVariable name="TooltipId"></SetVariable>
-                            <SetVariable name="ObjectName">LoadDeckA</SetVariable>
-                            <SetVariable name="BtnType"></SetVariable>
-                            <SetVariable name="state_0_text">A</SetVariable>
-                            <SetVariable name="Align">center</SetVariable>
-                            <SetVariable name="Size">44f,18me</SetVariable>
-                            <SetVariable name="ConfigKey">[Channel1],LoadSelectedTrack</SetVariable>
-                          </Template>
-                          <Template src="skins:LateNight/controls/button_1state.xml">
-                            <SetVariable name="TooltipId"></SetVariable>
-                            <SetVariable name="ObjectName">LoadDeckB</SetVariable>
-                            <SetVariable name="BtnType"></SetVariable>
-                            <SetVariable name="state_0_text">B</SetVariable>
-                            <SetVariable name="Align">center</SetVariable>
-                            <SetVariable name="Size">44f,18me</SetVariable>
-                            <SetVariable name="ConfigKey">[Channel2],LoadSelectedTrack</SetVariable>
-                          </Template>
+                          <PushButton>
+                            <ObjectName>LoadDeckA</ObjectName>
+                            <Size>30me,28f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>A</Text>
+                              <Alignment>center</Alignment>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Channel1],LoadSelectedTrack</ConfigKey>
+                              <ButtonState>LeftButton</ButtonState>
+                            </Connection>
+                          </PushButton>
+                          <PushButton>
+                            <ObjectName>LoadDeckB</ObjectName>
+                            <Size>30me,28f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                              <Text>B</Text>
+                              <Alignment>center</Alignment>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Channel2],LoadSelectedTrack</ConfigKey>
+                              <ButtonState>LeftButton</ButtonState>
+                            </Connection>
+                          </PushButton>
+                          <WidgetGroup><!-- Gap so a mis-tap on expand/fullscreen doesn't hit B -->
+                            <Size>10f,0min</Size>
+                          </WidgetGroup>
+                          <PushButton><!-- Maximize/restore library; same shape as A/B, teal = "view" buttons -->
+                            <TooltipId>maximize_library</TooltipId>
+                            <ObjectName>LibExpandBtn</ObjectName>
+                            <Size>30me,28f</Size>
+                            <NumberStates>2</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                            </State>
+                            <State>
+                              <Number>1</Number>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Skin],show_maximized_library</ConfigKey>
+                              <ButtonState>LeftButton</ButtonState>
+                            </Connection>
+                          </PushButton>
+                          <PushButton>
+                            <Tooltip>Toggle full screen</Tooltip>
+                            <ObjectName>LibFullscreenBtn</ObjectName>
+                            <Size>30me,28f</Size>
+                            <NumberStates>1</NumberStates>
+                            <State>
+                              <Number>0</Number>
+                            </State>
+                            <Connection>
+                              <ConfigKey>[Skin],toggle_fullscreen</ConfigKey>
+                              <ButtonState>LeftButton</ButtonState>
+                            </Connection>
+                            <Connection>
+                              <ConfigKey>[Skin],toggle_fullscreen_available</ConfigKey>
+                              <BindProperty>visible</BindProperty>
+                            </Connection>
+                          </PushButton>
                         </Children>
                       </WidgetGroup>
-                      <WidgetGroup>
-                        <ObjectName>LibExpandBox</ObjectName>
-                        <Layout>vertical</Layout>
-                        <Children>
-                          <Template src="skins:LateNight/controls/button_2state.xml">
-                            <SetVariable name="TooltipId">maximize_library</SetVariable>
-                            <SetVariable name="ObjectName">LibExpand</SetVariable>
-                            <SetVariable name="Size">18f,18me</SetVariable>
-                            <SetVariable name="ConfigKey">[Skin],show_maximized_library</SetVariable>
-                          </Template>
-                        </Children>
-                      </WidgetGroup><!-- LibExpandBox -->
                     </Children>
                   </WidgetGroup><!--SearchBox + Library expand toggle -->
 
@@ -103,7 +139,29 @@
                         <ObjectName>SidebarBox</ObjectName>
                         <Layout>vertical</Layout>
                         <Children>
-                          <LibrarySidebar></LibrarySidebar>
+                          <LibrarySidebar>
+                            <!-- Directly on the widget so it beats LateNight's branch styles: minimal chevrons -->
+                            <Style>
+                              WLibrarySidebar { qproperty-iconSize: 18px 18px; qproperty-indentation: 26; }
+                              WLibrarySidebar::branch,
+                              WLibrarySidebar::branch:selected,
+                              WLibrarySidebar::branch:hover {
+                                border-image: none; border: none; background-color: #121418;
+                              }
+                              WLibrarySidebar::branch:closed:has-children:!has-siblings:selected,
+                              WLibrarySidebar::branch:closed:has-children:!has-siblings:!selected,
+                              WLibrarySidebar::branch:closed:has-children:has-siblings:selected,
+                              WLibrarySidebar::branch:closed:has-children:has-siblings:!selected {
+                                border-image: none; background-color: #121418; image: url(skin:/misc_res/chevron_closed.svg);
+                              }
+                              WLibrarySidebar::branch:open:has-children:!has-siblings:selected,
+                              WLibrarySidebar::branch:open:has-children:!has-siblings:!selected,
+                              WLibrarySidebar::branch:open:has-children:has-siblings:selected,
+                              WLibrarySidebar::branch:open:has-children:has-siblings:!selected {
+                                border-image: none; background-color: #121418; image: url(skin:/misc_res/chevron_open.svg);
+                              }
+                            </Style>
+                          </LibrarySidebar>
                         </Children>
                       </WidgetGroup>
                       <!--Cover Art-->
@@ -128,7 +186,7 @@
               </Library>
 
             </Children>
-          </Splitter><!-- LibrarySplitter -->
+          </WidgetGroup><!-- LibrarySplitter -->
 
         </Children>
       </WidgetGroup><!-- LibraryContainer -->

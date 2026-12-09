@@ -13,8 +13,13 @@
         <Children>
           <Template src="skin:industrial_waveform.xml">
             <SetVariable name="ChanNum">1</SetVariable>
-            <SetVariable name="SignalColor">#398BFF</SetVariable>
-            <SetVariable name="BgColorWaveform">#0F0F0E</SetVariable>
+            <SetVariable name="DeckLetter">A</SetVariable>
+            <SetVariable name="DeckColor">#0040ff</SetVariable>
+            <SetVariable name="LowColor">#0040ff</SetVariable>
+            <SetVariable name="MidColor">#0055ff</SetVariable>
+            <SetVariable name="HighColor">#2a6bff</SetVariable>
+            <SetVariable name="SignalColor">#0040ff</SetVariable>
+            <SetVariable name="BgColorWaveform">#0e0f11</SetVariable>
           </Template>
         </Children>
       </WidgetGroup>
@@ -26,8 +31,13 @@
         <Children>
           <Template src="skin:industrial_waveform.xml">
             <SetVariable name="ChanNum">2</SetVariable>
-            <SetVariable name="SignalColor">#35C98A</SetVariable>
-            <SetVariable name="BgColorWaveform">#0F0F0E</SetVariable>
+            <SetVariable name="DeckLetter">B</SetVariable>
+            <SetVariable name="DeckColor">#00a830</SetVariable>
+            <SetVariable name="LowColor">#00a830</SetVariable>
+            <SetVariable name="MidColor">#00c83c</SetVariable>
+            <SetVariable name="HighColor">#33e85a</SetVariable>
+            <SetVariable name="SignalColor">#00a830</SetVariable>
+            <SetVariable name="BgColorWaveform">#0e0f11</SetVariable>
           </Template>
         </Children>
       </WidgetGroup>
